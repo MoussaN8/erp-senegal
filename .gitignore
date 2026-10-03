@@ -1,0 +1,24 @@
+# Variables d'environnements
+
+.env
+
+#Données PostgreSQL et odoo 
+backups/
+odoo_data/
+postgres_data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Logs
+*.log
+logs/
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
