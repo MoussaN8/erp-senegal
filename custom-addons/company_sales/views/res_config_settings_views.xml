@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- je définit le formulaire  qui permet de remplir le seuil de validation
+     en héritant du formulaire de base base_setup.res_config_settings_view_form
+     puis je définis ou est ce que je dois placer mon champ au niveau du form
+    -->
+
+    <record id="res_config_settings_view_inherit_company_sales" model="ir.ui.view">
+        <field name="name">res.config.settings.form.inherit.company.sales</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+
+            <xpath expr="//block[@name='quotation_order_setting_container']" position="inside">
+                <setting
+                    id="quotation_approval_threshold"
+                    string="Seuil de validation des devis"
+                    help="Les devis dont le montant dépasse ce seuil nécessitent une validation du directeur."
+                >
+                    <field name="seuil_validation" />
+                </setting>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>
