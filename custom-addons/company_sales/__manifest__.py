@@ -1,0 +1,21 @@
+{
+    "name": "Company Sales",
+    "version": "1.0.0",
+    "summary": "Personnalisation des devis et des commandes",
+    "description": """
+        Module de base de personnalisation des devis et des commandes
+        pour SEN-TECH SERVICES.
+    """,
+    "category": "Sales",
+    "author": "Moussa Ndiaye",
+    "license": "LGPL-3",
+    "depends": [
+        'sale',
+        'company_base',
+    ],
+    "data": [
+        'views/res_config_settings_views.xml'
+    ],
+    "installable": True,
+    "application": False,
+}
