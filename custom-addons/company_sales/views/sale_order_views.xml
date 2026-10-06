@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- J'ajoute un bouton soumettre à validation juste avaant le bouton confimer
+     l'objectif est que si le devis dépsse 1M le devis doit être soumis à une validation
+     par le DG j'hérite donc de la vue existante 
+    
+    -->
+
+    <record id="sale_order_views_form_inherit_company_sales" model="ir.ui.view">
+        <field name="name">sale.order.view.form.inherit.company.sales</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+
+        <field name="arch" type="xml">
+
+            <!--Ajout du bouton soumettreà validation-->
+            <xpath expr="//button[@id='action_confirm']" position="before">
+                <button
+                    name="action_submit_approval"
+                    type="object"
+                    string="Soumettre à validation"
+                    class="btn-primary"
+                    invisible="state not in ('draft','sent')"
+                />
+            </xpath>
+
+            <!--Ajout d'un status bar pour voir l'état (le statut) du devis (rejected, approved, rejected, pending, not_required) -->
+
+            <xpath expr="//field[@name='state']" position="before">
+                <field
+                    name="approval_state"
+                    widget="statusbar"
+                    statusbar_visible="not_required,pending,approved,rejected"
+                
+                />
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>
