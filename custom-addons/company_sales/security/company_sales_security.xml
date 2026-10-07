@@ -7,11 +7,20 @@
     </record>
 
 
-     <!-- Groupe directeur-->
+    <!-- Créons un groupe Commercial - Confirmation-->
+    <record id="group_sales_confirm" model="res.groups">
+        <field name="name">Commercial - Confirmation</field>
+        <field name="implied_ids" eval="[(4,ref('group_sales_user'))]" />
+    </record>
+
+
+
+    <!-- Groupe directeur-->
     <record id="group_sales_director" model="res.groups">
         <field name="name">Directeur</field>
         <!-- le directeur doit hériter des droits du commercial-->
-         <field name="implied_ids" eval="[(4,ref('group_sales_user'))]"></field>
+        <field name="implied_ids" eval="[(4,ref('group_sales_user'))]"></field>
     </record>
+
 
 </odoo>
