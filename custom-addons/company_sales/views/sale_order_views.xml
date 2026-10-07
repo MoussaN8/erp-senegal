@@ -10,31 +10,71 @@
     <record id="sale_order_views_form_inherit_company_sales" model="ir.ui.view">
         <field name="name">sale.order.view.form.inherit.company.sales</field>
         <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="inherit_id" ref="sale.view_order_form" />
 
         <field name="arch" type="xml">
 
-            <!--Ajout du bouton soumettreà validation-->
+            <!--Ajout
+            du bouton soumettre à validation-->
             <xpath expr="//button[@id='action_confirm']" position="before">
                 <button
                     name="action_submit_approval"
                     type="object"
                     string="Soumettre à validation"
                     class="btn-primary"
-                    invisible="state not in ('draft','sent')"
+                    groups="company_sales.group_sales_user"
+                    invisible="state not in ('draft','sent') or approval_state in ('pending', 'approved', 'not_required') "
                 />
             </xpath>
 
-            <!--Ajout d'un status bar pour voir l'état (le statut) du devis (rejected, approved, rejected, pending, not_required) -->
+            <!--Ajout
+            du bouton approuvé visible juste par le DG-->
+            <xpath expr="//button[@id='action_confirm']" position="before">
+                <button
+                    name="action_approve"
+                    type="object"
+                    string="Approuver"
+                    class="btn-primary"
+                    groups="company_sales.group_sales_director"
+                    invisible="approval_state != 'pending'"
+                />
+            </xpath>
+
+            <!-- Le directecteur ne doit pas voir le bouton confirmer et le commercial ne doit le
+            voir que si le devis est apporouvé ou que le montant ne dépasse pas le seuil ainsi
+            on doit réécrire la logique du bouton confirmer odoo utilise 2 bouton confirmer
+            on doit alors gérer les 2
+             -->
+
+            <!-- cas de l'envoie-->
+            <xpath expr="//button[@id='action_confirm']" position="attributes">
+                <attribute name="groups">company_sales.group_sales_confirm</attribute>
+                <attribute name="invisible">
+                    state != 'sent' or approval_state in ('pending','rejected')
+                </attribute>
+            </xpath>
+
+            <!-- cas du brouillon-->
+            <xpath expr="//button[@name='action_confirm' and not(@id)]" position="attributes">
+                <attribute name="groups">company_sales.group_sales_confirm</attribute>
+                <attribute name="invisible">
+                    state != 'draft' or approval_state in ('pending','rejected')
+                </attribute>
+            </xpath>
+
+
+            <!--Ajout
+            d'un status bar pour voir l'état (le statut) du devis (rejected, approved, rejected,
+            pending, not_required) -->
 
             <xpath expr="//field[@name='state']" position="before">
                 <field
                     name="approval_state"
                     widget="statusbar"
                     statusbar_visible="not_required,pending,approved,rejected"
-                
                 />
             </xpath>
+
 
         </field>
     </record>

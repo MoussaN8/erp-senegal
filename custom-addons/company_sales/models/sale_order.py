@@ -1,5 +1,5 @@
 from odoo import fields, models
-
+from odoo.exceptions import UserError
 class SaleOrder (models.Model):
     _inherit = "sale.order"
 
@@ -16,7 +16,7 @@ class SaleOrder (models.Model):
     #ici threshold = seuil
     def action_submit_approval(self):
         #je récupére le paramètre (le seuil) dans ce modèle ir.config.parameter
-        threshold = self.env["ir.config_parameter"].get_param(
+        threshold = self.env["ir.config_parameter"].sudo().get_param(
             "company_sales.approval_threshold"
         )
 
@@ -34,3 +34,50 @@ class SaleOrder (models.Model):
                 order.approval_state = "pending"
             else:
                 order.approval_state = "not_required"
+
+
+    # ajout d'un bouton qui permet au directeur d'approuver ou non un devis
+    def action_approve(self):
+        # on vérifie d'abord si le user actuel est bien le directeur
+        if not self.env.user.has_group("company_sales.group_sales_director"):
+            raise UserError(
+                "Seul un directeur peut approuver un devis. "
+            )
+
+        for order in self:
+            if order.approval_state != "pending":
+                raise UserError(
+                    "Seuls les devis en attente de validation "
+                    "peuvent être approuvés. "
+                )
+
+            order.approval_state = "approved"
+
+
+    # le directeur ne doit pas voir le bouton confirmer et le commercial ne doit
+    # voir le bouton que si le devis est approuvé par le directeur ou si ça ne dépasse pa le seuil
+    # on surcharge donc la méthode confirm de odoo
+    def action_confirm(self):
+        if (
+            not self.env.user.has_group("company_sales.group_sales_user")
+            or self.env.user.has_group("company_sales.group_sales_director")
+        ):
+            raise UserError(
+                "Seul un commercial peut confirmer un devis."
+            )
+
+        #je récupère le seuil définis
+        threshold = self.env['ir.config_parameter'].sudo().get_param(
+            "company_sales.approval_threshold"
+        )
+
+        threshold = int(threshold) if threshold else 0
+        for order in self:
+            if order.amount_total > threshold:
+                if order.approval_state != "approved":
+                    raise UserError(
+                        "Ce devis dépasse le seuil de validation. "
+                        "Il doit être approuvé par un directeur avant "
+                        "d'être confirmé."
+                    )
+        return super().action_confirm()
