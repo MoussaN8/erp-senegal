@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- groupe commercial-->
+    <record id="group_sales_user" model="res.groups">
+        <field name="name">Commercial</field>
+    </record>
+
+
+     <!-- Groupe directeur-->
+    <record id="group_sales_director" model="res.groups">
+        <field name="name">Directeur</field>
+        <!-- le directeur doit hériter des droits du commercial-->
+         <field name="implied_ids" eval="[(4,ref('group_sales_user'))]"></field>
+    </record>
+
+</odoo>
