@@ -43,7 +43,12 @@ class SaleOrder (models.Model):
             raise UserError(
                 "Seul un directeur peut approuver un devis. "
             )
+            
+        if not self.env.user.has_group("company_sales.group_sales_confirm"):
+            raise UserError("Seuls les commerciaux autorisés peuvent soumettre un devis.")
 
+            
+             
         for order in self:
             if order.approval_state != "pending":
                 raise UserError(
@@ -81,3 +86,35 @@ class SaleOrder (models.Model):
                         "d'être confirmé."
                     )
         return super().action_confirm()
+
+
+        #méthode qui permet au directeur  d'ouvrir un wizard depuis le formulaire du devis
+    def action_open_rejection_wizard (self):
+        # la méthode ne doit travailler que sur un seul enregsitrement
+        self.ensure_one()
+
+        # on vérifie si le user connecté appartient au groupe DG
+        if not self.env.user.has_group("company_sales.group_sales_director"):
+            raise UserError("Seul un directeur peut refuser un devis.")
+
+            
+        if self.approval_state != 'pending':
+            raise UserError(
+                "Seuls les devis en attente de validation peuvent être refusés."
+            )
+    
+        # on doit mainenant ouvrir le wizard (un popup)
+        return {
+                'type' : 'ir.actions.act_window',
+                'name' :  'refuser le devis',
+                'res_model' : 'sale.order.reject.wizard',
+                'view_mode' : 'form',
+                "view_id":self.env.ref(
+                    "company_sales.view_sale_order_reject_wizard_form"
+                ).id,
+                'target' : 'new',
+                "context":{
+                    "default_order_id" : self.id,
+                }
+            }
+    

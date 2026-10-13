@@ -9,7 +9,7 @@
 
     <!-- Créons un groupe Commercial - Confirmation-->
     <record id="group_sales_confirm" model="res.groups">
-        <field name="name">Commercial - Confirmation</field>
+        <field name="name">Commercial - Gestion des devis</field>
         <field name="implied_ids" eval="[(4,ref('group_sales_user'))]" />
     </record>
 
