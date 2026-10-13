@@ -22,7 +22,7 @@
                     type="object"
                     string="Soumettre à validation"
                     class="btn-primary"
-                    groups="company_sales.group_sales_user"
+                    groups="company_sales.group_sales_confirm"
                     invisible="state not in ('draft','sent') or approval_state in ('pending', 'approved', 'not_required') "
                 />
             </xpath>
@@ -35,6 +35,19 @@
                     type="object"
                     string="Approuver"
                     class="btn-primary"
+                    groups="company_sales.group_sales_director"
+                    invisible="approval_state != 'pending'"
+                />
+            </xpath>
+
+
+             <!--Ajout du bouton rejeter visible uniquement par le DG-->
+            <xpath expr="//button[@name='action_confirm']" position="after">
+                <button
+                    name="action_open_rejection_wizard"
+                    type="object"
+                    string="Refuser"
+                    class="btn-danger"
                     groups="company_sales.group_sales_director"
                     invisible="approval_state != 'pending'"
                 />
