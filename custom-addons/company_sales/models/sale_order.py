@@ -12,9 +12,42 @@ class SaleOrder (models.Model):
         ],string="État de validation"
     )
 
+    #nous allons protéger les modifications des champs commerciaux sensibles lorsque le devis est en attente ou approuvé.
+    def write(self,vals):
+        # Champs commerciaux qui ne doivent pas être modifiés
+        # pendant la validation ou après l'approbation
+        protected_fields = {
+            "partner_id",
+            "order_line",
+            "payment_term_id",
+            "validity_date",
+            "pricelist_id"
+        }
+
+        # Vérifier si la modification concerne un champ protégé.
+        if protected_fields.intersection(vals):
+            for order in self:
+                if order.approval_state in ("pending","approved"):
+                    raise UserError(
+                        "Impossible de modifier les informations commerciales"
+                        "d'un devis en attente de validation ou déjà approuvé."
+                    )
+        # Si la modification est autorisée, poursuivre le traitement standard.
+        return super().write(vals)
+
+
+
+
+
     #méthode qui permet de savoir si on a dépassé ou non le seuil d'approbatio
     #ici threshold = seuil
     def action_submit_approval(self):
+        # Seuls les commerciaux autorisés peuvent soumettre un devis.
+        if not self.env.user.has_group("company_sales.group_sales_confirm"):
+            raise UserError("Seuls les commerciaux autorisés peuvent soumettre un devis.")
+
+
+
         #je récupére le paramètre (le seuil) dans ce modèle ir.config.parameter
         threshold = self.env["ir.config_parameter"].sudo().get_param(
             "company_sales.approval_threshold"
@@ -44,11 +77,10 @@ class SaleOrder (models.Model):
                 "Seul un directeur peut approuver un devis. "
             )
             
-        if not self.env.user.has_group("company_sales.group_sales_confirm"):
-            raise UserError("Seuls les commerciaux autorisés peuvent soumettre un devis.")
+       
 
-            
-             
+
+
         for order in self:
             if order.approval_state != "pending":
                 raise UserError(
