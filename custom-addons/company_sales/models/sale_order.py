@@ -29,7 +29,7 @@ class SaleOrder (models.Model):
             for order in self:
                 if order.approval_state in ("pending","approved"):
                     raise UserError(
-                        "Impossible de modifier les informations commerciales"
+                        "Impossible de modifier les informations commerciales "
                         "d'un devis en attente de validation ou déjà approuvé."
                     )
         # Si la modification est autorisée, poursuivre le traitement standard.
