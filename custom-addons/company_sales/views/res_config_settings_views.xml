@@ -13,6 +13,7 @@
         <field name="arch" type="xml">
 
             <xpath expr="//block[@name='quotation_order_setting_container']" position="inside">
+                <!-- Seuil de validation des devis -->
                 <setting
                     id="quotation_approval_threshold"
                     string="Seuil de validation des devis"
@@ -20,6 +21,21 @@
                 >
                     <field name="seuil_validation" />
                 </setting>
+
+                <!-- Directeur responsable des validations -->
+                 <setting
+                    id="quotation_approval_director"
+                    string="Directeur chargé de la validation"
+                    help="Utilisateur responsable de l'approbation des devis dépassant le seuil configuré."
+                 >
+                    <!--{'no_create': True, 'no_create_edit': True} évite de proposer la création d’un nouvel 
+                    utilisateur directement depuis ce champ. Les utilisateurs doivent être créés et administrés
+                    dans la gestion des utilisateurs d’Odoo. -->
+                    <field name="directeur_validation"
+                        options="{'no_create': True, 'no_create_edit': True}"
+                    
+                    />
+                 </setting>
             </xpath>
 
         </field>
