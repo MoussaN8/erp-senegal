@@ -11,6 +11,7 @@
     "license": "LGPL-3",
     "depends": [
         'sale',
+        'mail',
         'company_base',
     ],
     "data": [
