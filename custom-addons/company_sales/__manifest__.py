@@ -19,8 +19,15 @@
         'security/ir.model.access.csv',
         'views/res_config_settings_views.xml',
         'views/sale_order_reject_wizard_views.xml',
-        'views/sale_order_views.xml'
+        'views/sale_order_views.xml',
+        "views/approval_tracking_views.xml"
     ],
+    "assets": {
+    "web.assets_backend": [
+        "company_sales/static/src/js/approval_dashboard.js",
+        "company_sales/static/src/xml/approval_dashboard.xml",
+        ],
+    },
     "installable": True,
     "application": False,
 }

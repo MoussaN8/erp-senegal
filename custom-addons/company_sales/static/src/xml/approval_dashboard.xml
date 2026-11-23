@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="company_sales.ApprovalDashboard">
+        <div class="o_approval_dashboard p-3">
+
+            <div class="row g-3">
+
+                <!-- Nombre de devis en attente -->
+                <div class="col-12 col-md-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <h6 class="text-muted mb-2">
+                                        Devis en attente
+                                    </h6>
+
+                                    <t t-if="state.loading">
+                                        <span class="text-muted">Chargement...</span>
+                                    </t>
+                                    <t t-else="">
+                                        <h2 class="mb-0">
+                                            <t t-esc="state.pendingCount"/>
+                                        </h2>
+                                    </t>
+                                </div>
+
+                                <i class="fa fa-file-text-o fa-2x text-primary"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Montant total en attente -->
+                <div class="col-12 col-md-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <h6 class="text-muted mb-2">
+                                        Montant total en attente
+                                    </h6>
+
+                                    <t t-if="state.loading">
+                                        <span class="text-muted">Chargement...</span>
+                                    </t>
+                                    <t t-else="">
+                                        <h2 class="mb-0">
+                                            <t t-esc="formattedAmount"/>
+                                            <small class="fs-6">FCFA</small>
+                                        </h2>
+                                    </t>
+                                </div>
+
+                                <i class="fa fa-money fa-2x text-success"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </t>
+
+
+    <t t-name="company_sales.ApprovalListView"
+        t-inherit="web.ListView"
+        t-inherit-mode="primary">
+
+        <xpath expr="//t[@t-component='props.Renderer']" position="before">
+            <ApprovalDashboard/>
+        </xpath>
+
+    </t>
+ 
+
+
+</templates>
