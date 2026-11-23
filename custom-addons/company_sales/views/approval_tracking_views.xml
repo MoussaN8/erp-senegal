@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vue liste des devis en attente -->
+    <record id="view_sale_order_approval_tracking_list" model="ir.ui.view">
+        <field name="name">sale.order.approval.tracking.list</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <list string="Devis en attente de validation"
+                  js_class="approval_tracking_list">
+
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="user_id"/>
+                <field name="date_order"/>
+                <field name="amount_total"/>
+                <field name="approval_state"/>
+                <field name="state"/>
+
+            </list>
+        </field>
+    </record>
+
+
+    <!-- Vue de recherche -->
+    <record id="view_sale_order_approval_tracking_search" model="ir.ui.view">
+        <field name="name">sale.order.approval.tracking.search</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher un devis">
+
+                <field name="name" string="Référence du devis"/>
+                <field name="partner_id" string="Client"/>
+
+                <filter
+                    name="today"
+                    string="Aujourd'hui"
+                    domain="[
+                        ('date_order', '&gt;=', context_today()),
+                        ('date_order', '&lt;', context_today() + relativedelta(days=1))
+                    ]"
+                />
+
+                <filter
+                    name="this_month"
+                    string="Ce mois"
+                    domain="[
+                        ('date_order', '&gt;=', context_today().replace(day=1)),
+                        ('date_order', '&lt;', context_today().replace(day=1) + relativedelta(months=1))
+                    ]"
+                />
+
+                <separator/>
+
+                <filter
+                    name="amount_under_1m"
+                    string="Moins de 1 000 000 FCFA"
+                    domain="[('amount_total', '&lt;', 1000000)]"
+                />
+
+                <filter
+                    name="amount_over_1m"
+                    string="1 000 000 FCFA et plus"
+                    domain="[('amount_total', '&gt;=', 1000000)]"
+                />
+
+            </search>
+        </field>
+    </record>
+
+
+    <!-- Action -->
+    <record id="action_sale_order_approval_tracking" model="ir.actions.act_window">
+        <field name="name">Suivi des validations</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_sale_order_approval_tracking_list"/>
+        <field name="search_view_id" ref="view_sale_order_approval_tracking_search"/>
+        <field name="domain">[('approval_state', '=', 'pending')]</field>
+    </record>
+
+
+    <!-- Menu -->
+    <menuitem
+        id="menu_sale_order_approval_tracking"
+        name="Suivi des validations"
+        parent="sale.sale_menu_root"
+        action="action_sale_order_approval_tracking"
+        sequence="90"
+        groups="company_sales.group_sales_director"
+    />
+
+</odoo>
